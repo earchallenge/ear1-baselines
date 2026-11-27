@@ -43,10 +43,16 @@ bash run_baseline.sh --data-root /path/to/dataset --split /path/to/split.lst
 - Tracks are evaluated separately. Evaluation speakers and rooms do not overlap with training or development.
 - All released training/development audio may be used as auxiliary training material, including H1/H2/H3 and headset audio. A shared model may be jointly trained on D1 and R1 and submitted to both tracks.
 
-The ASR component is an oracle-segmented development-set comparison, not a complete diarization or end-to-end challenge system.
+The official **ESR-ON Eval** ranking uses Chinese **cpCER**. It is computed
+separately for each meeting, then averaged with equal weight across meetings.
+See the [official evaluation protocol](https://earchallenge.github.io/ear1/#evaluation).
 
-ASR reports **CER**, not the ESR-ON ranking metric **cpWER**. The diarization
-recipe does not use oracle VAD during inference and scores over the full audio
+The [ASR development recipes](asr/README.md#scoring) report CER on reference
+segments or cpCER using predicted diarization. The reported **Dev cpCER**
+OVERALL rows pool character edits and reference character counts within each
+track (micro-average). They do not use the official Eval aggregation.
+
+The diarization recipe does not use oracle VAD during inference and scores over the full audio
 duration. It is not an oracle-VAD-constrained ESD-ON pipeline or a finalized
 official scoring package. These limitations should be resolved before presenting
 the recipes as complete challenge submission systems.
