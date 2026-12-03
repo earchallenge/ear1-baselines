@@ -195,6 +195,12 @@ and maximum token length 448. In the D1/R1 results table below and the cpCER
 per-track reports, **OVERALL is micro-averaged per track:** total character edit
 errors / total reference characters across Dev sessions × 100.
 
+The official **ESR-ON Eval** ranking uses the same aggregation rule. Speaker
+matching is optimized independently for each meeting, then character
+substitutions, deletions, and insertions are summed across all meetings and
+divided by the total reference characters. D1 and R1 are scored separately.
+Multiply the resulting ratio by 100 to express cpCER as a percentage.
+
 CER scores reference TextGrid utterances. cpCER concatenates text chronologically
 per speaker and minimizes total character edit errors over speaker assignments.
 Predicted RTTM segments are clipped to recording duration and split into windows
