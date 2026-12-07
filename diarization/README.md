@@ -40,7 +40,7 @@ bash run_baseline.sh --data-root /path/to/TrainAndDev \
 ```
 
 Stages are `prepare`, `infer`, `score`, or `all` (default). Preparation converts
-`A/P*.TextGrid` to reference RTTMs for official train/dev sessions. Inference and
+`D1.TextGrid` and `R1.TextGrid` to track-specific reference RTTMs for official train/dev sessions. Inference and
 scoring process development sessions only. The default split path is
 `DATA_ROOT/split.lst`; 20260916-5 is excluded even if listed in an old split.
 
@@ -59,8 +59,10 @@ python ear1_baseline.py score --data /path/to/TrainAndDev \
 
 ```text
 results/
-  prepare/train/<session>.rttm
-  prepare/dev/<session>.rttm
+  prepare/train/D1/<session>.rttm
+  prepare/train/R1/<session>.rttm
+  prepare/dev/D1/<session>.rttm
+  prepare/dev/R1/<session>.rttm
   infer/dev/D1/<session>.rttm
   infer/dev/D1/result_collar0.csv
   infer/dev/R1/<session>.rttm
@@ -68,8 +70,8 @@ results/
 ```
 
 DER uses `pyannote.metrics.DiarizationErrorRate`, zero collar, overlaps included,
-and a track-specific **full-recording UEM** including silence. Reference timestamps
-are preserved; scoring is restricted to available audio duration. Overall DER is
+and a track-specific **full-recording UEM** including silence. D1 and R1 use separate reference RTTMs to account for recording-specific timestamps. 
+Reference timestamps are preserved; scoring is restricted to available audio duration. Overall DER is
 micro-averaged across sessions.
 
 **Oracle VAD is not used during inference.** These results are not an
@@ -85,12 +87,12 @@ corrected annotations; they have not been independently reproduced here.
 |---|---:|---:|
 | 20260908-1 | 28.54 | 33.30 |
 | 20260908-2 | 30.84 | 32.69 |
-| 20260923-1 | 23.84 | 46.92 |
-| 20260923-2 | 43.11 | 40.65 |
-| 20260923-5 | 14.88 | 15.42 |
-| 20260924-2 | 16.89 | 14.48 |
-| 20260924-5 | 51.11 | 47.99 |
-| OVERALL | 31.21 | 33.74 |
+| 20260923-1 | 23.84 | 20.92 |
+| 20260923-2 | 43.11 | 26.27 |
+| 20260923-5 | 14.88 | 9.50 |
+| 20260924-2 | 15.18 | 14.48 |
+| 20260924-5 | 51.10 | 47.48 |
+| OVERALL | 31.01 | 28.20 |
 
 Versions and scoring settings can affect reproduction. Record the DiariZen commit
 and environment with your results. Follow the upstream licenses and cite DiariZen.

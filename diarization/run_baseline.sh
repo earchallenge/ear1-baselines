@@ -21,7 +21,7 @@
 #   Metric       : pyannote.metrics.DiarizationErrorRate
 #   Collar       : 0.0 seconds
 #   Skip overlap : False
-#   Reference    : A/P*.TextGrid -> RTTM
+#   Reference    : Track-specific D1/R1.TextGrid -> RTTM
 #   Scoring UEM  : Full recording duration (track-specific)
 #
 # Expected DER (%) on the development set:
@@ -30,20 +30,20 @@
 #   ---------------------------------------------------
 #   20260908-1          28.54               33.30
 #   20260908-2          30.84               32.69
-#   20260923-1          23.84               46.92
-#   20260923-2          43.11               40.65
-#   20260923-5          14.88               15.42
-#   20260924-2          16.89               14.48
-#   20260924-5          51.11               47.99
+#   20260923-1          23.84               20.92
+#   20260923-2          43.11               26.27
+#   20260923-5          14.88               9.50
+#   20260924-2          15.18               14.48
+#   20260924-5          51.10               47.48
 #   ---------------------------------------------------
-#   OVERALL             31.21               33.74
+#   OVERALL             31.01               28.20
 #
 # Overall DER is micro-averaged across all seven development sessions.
 #
 # Notes:
 #   1. Results were obtained with the corrected EAR-1 annotations.
 #   2. D1 and R1 are evaluated independently using single-channel audio.
-#   3. Reference timestamps are preserved without truncation.
+#   3. D1 and R1 use separate reference RTTMs with original timestamps preserved.
 #   4. Evaluation is restricted to the corresponding audio duration.
 #   5. These are preliminary reproducibility results, NOT official
 #      challenge baseline scores.

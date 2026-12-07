@@ -107,11 +107,22 @@ def prepare(args):
     """Generate reference RTTMs for train and development sessions."""
     root, out = Path(args.data).resolve(), Path(args.out).resolve()
 
-    splits = read_split(root, args.split)
-    missing = [sid for ids in splits.values() for sid in ids
-               if not (root / sid).is_dir()]
-    if missing:
-        raise FileNotFoundError(f'Missing sessions: {missing}')
+    # Discover sessions and separate training/development sets.
+    sessions = sorted(
+        p.name for p in root.iterdir()
+        if p.is_dir()
+        and SESSION_RE.fullmatch(p.name)
+        and p.name not in EXCLUDED
+    )
+
+    missing_dev = sorted(set(DEV) - set(sessions))
+    if missing_dev:
+        raise FileNotFoundError(f'Missing development sessions: {missing_dev}')
+
+    splits = {
+        'train': [sid for sid in sessions if sid not in DEV],
+        'dev': list(DEV),
+    }
 
     for split, session_ids in splits.items():
         print(f'[PREP] {split}: {len(session_ids)} sessions', flush=True)
@@ -119,38 +130,20 @@ def prepare(args):
         for sid in session_ids:
             sess = root / sid
 
-            # Load oracle speech annotations from per-speaker TextGrid files.
-            grids = sorted((sess / 'A').glob('P*.TextGrid'))
-            grids = [tg for tg in grids if '.ear1.' not in tg.name]
-
-            if not grids:
-                raise FileNotFoundError(
-                    f'No speaker TextGrid files in {sess / "A"}'
-                )
-
-            segments = []
-            seen_spk = set()
-
-            for tg in grids:
-                rows = read_speech(tg)
-                labels = {speaker for _, _, speaker in rows}
-
-                if labels and labels != {tg.stem}:
-                    raise ValueError(
-                        f'Speaker mismatch in {tg}: {labels} != {tg.stem}'
-                    )
-
-                if tg.stem in seen_spk:
-                    raise ValueError(f'Duplicate speaker {tg.stem} in {sid}')
-
-                seen_spk.add(tg.stem)
-                segments.extend(rows)
-
-            # Check audio/annotation duration mismatches.
-            # Preserve original TextGrid timestamps without truncation.
-            ref_end = max((end for _, end, _ in segments), default=0.0)
-
             for track in args.tracks:
+                # Load oracle speech annotations from track-specific TextGrid files.
+                tg = sess / f'{track}.TextGrid'
+
+                if not tg.is_file():
+                    raise FileNotFoundError(f'Missing TextGrid: {tg}')
+
+                segments = read_speech(tg)
+                seen_spk = {speaker for _, _, speaker in segments}
+
+                # Check audio/annotation duration mismatches.
+                # Preserve original TextGrid timestamps without truncation.
+                ref_end = max((end for _, end, _ in segments), default=0.0)
+
                 try:
                     wav = select_wav(sess, track)
                 except FileNotFoundError as exc:
@@ -174,15 +167,15 @@ def prepare(args):
                         flush=True,
                     )
 
-            # Save reference RTTM to the corresponding data split.
-            dest = out / 'prepare' / split / f'{sid}.rttm'
-            write_rttm(dest, sid, segments)
+                # Save reference RTTM to the corresponding data split.
+                dest = out / 'prepare' / split / track / f'{sid}.rttm'
+                write_rttm(dest, sid, segments)
 
-            print(
-                f'[PREP] {split}/{sid}: speakers={len(seen_spk)} '
-                f'speech_intervals={len(segments)} -> {dest}',
-                flush=True,
-            )
+                print(
+                    f'[PREP] {split}/{sid} {track}: speakers={len(seen_spk)} '
+                    f'speech_intervals={len(segments)} -> {dest}',
+                    flush=True,
+                )
 
     print('[PREP] train/dev reference RTTMs complete', flush=True)
 
@@ -229,7 +222,7 @@ def score(args):
         rows = []
         print(f'\n[SCORE] {track} (collar={args.collar}, skip_overlap={args.skip_overlap})')
         for sid in read_split(root, args.split)['dev']:
-            ref_path = out / 'prepare' / 'dev' / f'{sid}.rttm'
+            ref_path = out / 'prepare' / 'dev' / track / f'{sid}.rttm'
             hyp_path = out / 'infer' / 'dev' / track / f'{sid}.rttm'
             if not ref_path.exists() or not hyp_path.exists():
                 raise FileNotFoundError(f'Missing RTTM: {ref_path} or {hyp_path}')
